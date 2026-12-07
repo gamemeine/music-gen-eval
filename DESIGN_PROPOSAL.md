@@ -204,3 +204,18 @@ where metrics are the same as in the previous table. The entropy-only variant pe
 |---|---:|---:|---:|---:|
 | Stable Audio 3 Small Music | 0.5616 | 0.5712 | 0.4371 | 0.5195 |
 | Stable Audio 3 Small Music Base | 0.5574 | 0.5679 | 0.4408 | 0.5216 |
+
+### Transfer from Stable Audio Base to Small
+
+Both CNNs were trained on MusicEval's combined quality and prompt alignment score. We evaluated them with frozen weights against musical quality on 413 MusicEval test clips and musicality on all 2,399 SongEval songs.
+
+| CNN trained on | Input signals | MusicEval ρ ↑ | MusicEval MAE ↓ | SongEval ρ ↑ | SongEval MAE ↓ |
+|---|---|---:|---:|---:|---:|
+| Base | Base | 0.6400 | 0.5412 | 0.1653 | 2.4769 |
+| **Base** | **Small** | **0.6521** | **0.5280** | **0.1471** | **2.8109** |
+| Small | Small | 0.6422 | 0.5391 | 0.1886 | 2.7239 |
+
+- **Teacher to student.** With the same Base CNN, switching to Small signals changed ρ by +0.012 on MusicEval (95% paired bootstrap CI [−0.0003, 0.0240]) and −0.018 on SongEval (CI [−0.0341, −0.0013]). The signal survived acceleration on MusicEval, while absolute correlations were weak for both variants on SongEval.
+- **Within generators.** For Base → Small on MusicEval, ρ was 0.793 across the mean scores of 30 generators. Median ρ within a generator was 0.098 across the 25 generators with at least 10 test clips. The public SongEval metadata lack generator IDs, so we report global results for that dataset.
+- **SongEval diagnostics.** The largest predictions came from loss spikes in subsecond final chunks. Trimming these chunks from 48 songs reduced Base → Small MAE from 2.811 to 1.477 across the same 2,399 songs, while ρ moved from 0.147 to 0.153. Using only the first 30 seconds increased ρ to 0.255 and lowered MAE to 1.042. The MusicEval training median (3.4) still achieved lower MAE (0.995).
+- **Metric choice.** Report Spearman globally and within generators for ranking, and MAE for rating accuracy. Pearson and MSE were sensitive to the extreme SongEval predictions. Clipping predictions to the rating scale barely changed Spearman, and MAE still exceeded the constant baseline.
